@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Bioluminescent Garden — Detailed</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: #000;
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #scene {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #000;
+  }
+
+  #flowers {
+    filter: drop-shadow(0 0 5px rgba(66,255,224,0.28));
+  }
+
+  /* ============ WHOLE PLANT SWAY ============ */
+  .sway {
+    transform-box: view-box;
+    animation-name: plantSway;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  @keyframes plantSway {
+    from { transform: rotate(calc(var(--amp, 1.2deg) * -1)); }
+    to   { transform: rotate(var(--amp, 1.2deg)); }
+  }
+
+  /* ============ HEAD NOD ============ */
+  .head-sway {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: headSway var(--hs-dur, 4s) ease-in-out infinite alternate;
+  }
+  @keyframes headSway {
+    from { transform: rotate(calc(var(--hs-amp, 2deg) * -1)); }
+    to   { transform: rotate(var(--hs-amp, 2deg)); }
+  }
+
+  /* ============ STEM GROWTH ============ */
+  .stem {
+    stroke-dasharray: var(--len, 0);
+  }
+  @keyframes growStroke {
+    from { stroke-dashoffset: var(--len, 0); }
+    to   { stroke-dashoffset: 0; }
+  }
+
+  /* ============ PETALS ============ */
+  .petal {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: petalOpen 1.15s cubic-bezier(0.34, 1.45, 0.5, 1) both;
+  }
+  @keyframes petalOpen {
+    0%   { transform: scale(0.03) rotate(-28deg); opacity: 0; }
+    35%  { opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .petal-inner {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: petalOpenInner 1.05s cubic-bezier(0.34, 1.4, 0.5, 1) both;
+  }
+  @keyframes petalOpenInner {
+    0%   { transform: scale(0.02) rotate(20deg); opacity: 0; }
+    40%  { opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  /* ============ LEAVES ============ */
+  .leaf {
+    transform-box: fill-box;
+    transform-origin: 0% 50%;
+    animation: leafIn 0.9s cubic-bezier(0.34, 1.4, 0.5, 1) both;
+  }
+  @keyframes leafIn {
+    0%   { transform: scale(0) rotate(-18deg); opacity: 0; }
+    100% { transform: scale(var(--s, 1)) rotate(0deg); opacity: 1; }
+  }
+
+  /* ============ GRASS ============ */
+  .blade {
+    transform-box: fill-box;
+    animation-name: growStroke, bladeSway;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1), ease-in-out;
+    animation-fill-mode: both, none;
+    animation-iteration-count: 1, infinite;
+    animation-direction: normal, alternate;
+  }
+  @keyframes bladeSway {
+    from { transform: rotate(calc(var(--ba, 3deg) * -1)); }
+    to   { transform: rotate(var(--ba, 3deg)); }
+  }
+
+  /* ============ FADE IN ============ */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* ============ CORE PULSE ============ */
+  .core-pulse {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: corePulse 4.2s ease-in-out infinite;
+  }
+  @keyframes corePulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.14); }
+  }
+
+  /* ============ AURA SHIMMER ============ */
+  .aura-shimmer {
+    animation: auraShimmer 7s ease-in-out infinite;
+  }
+  @keyframes auraShimmer {
+    0%, 100% { opacity: 0.72; }
+    50%      { opacity: 1; }
+  }
+
+  /* ============ PARTICLES ============ */
+  .particle {
+    opacity: 0;
+    animation: floatParticle var(--dur, 9s) linear var(--delay, 0s) infinite;
+  }
+  @keyframes floatParticle {
+    0%   { transform: translate(0px, 0px); opacity: 0; }
+    14%  { opacity: var(--peak, 0.7); }
+    82%  { opacity: var(--peak, 0.7); }
+    100% { transform: translate(var(--dx, 0px), var(--dy, -120px)); opacity: 0; }
+  }
+
+  .pollen {
+    opacity: 0;
+    animation: pollenOrbit var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+  }
+  @keyframes pollenOrbit {
+    0%   { transform: translate(0px, 0px) scale(0.5); opacity: 0; }
+    30%  { opacity: var(--peak, 0.9); }
+    50%  { transform: translate(var(--dx1, 6px), var(--dy1, -8px)) scale(1.1); opacity: var(--peak, 0.9); }
+    80%  { opacity: var(--peak, 0.9); }
+    100% { transform: translate(var(--dx2, -4px), var(--dy2, -16px)) scale(0.5); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<svg id="scene" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Biyolüminesans çiçek bahçesi">
+  <defs>
+    <!-- ====== FLOWER AURA ====== -->
+    <radialGradient id="auraGrad">
+      <stop offset="0%"   stop-color="#CFFFFF" stop-opacity="0.28"/>
+      <stop offset="28%"  stop-color="#9DFFEF" stop-opacity="0.13"/>
+      <stop offset="60%"  stop-color="#42FFE0" stop-opacity="0.045"/>
+      <stop offset="100%" stop-color="#00EFD1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auraGrad2">
+      <stop offset="0%"   stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="35%"  stop-color="#E8FFFF" stop-opacity="0.20"/>
+      <stop offset="70%"  stop-color="#9DFFEF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#42FFE0" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- ====== PETAL GRADIENTS ====== -->
+    <linearGradient id="petalGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#A8FFF2" stop-opacity="0.55"/>
+      <stop offset="14%"  stop-color="#E0FFFF" stop-opacity="0.86"/>
+      <stop offset="42%"  stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="78%"  stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#EAFFFC" stop-opacity="0.94"/>
+    </linearGradient>
+    <linearGradient id="petalGradBack" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#5FE8D4" stop-opacity="0.45"/>
+      <stop offset="22%"  stop-color="#B4FFF2" stop-opacity="0.78"/>
+      <stop offset="65%"  stop-color="#E8FFFF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#CFFFFF" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="petalGradInner" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#D4FFFA" stop-opacity="0.85"/>
+      <stop offset="50%"  stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1"/>
+    </linearGradient>
+
+    <!-- ====== CENTER ====== -->
+    <radialGradient id="centerGrad">
+      <stop offset="0%"   stop-color="#7FD4C1" stop-opacity="0.9"/>
+      <stop offset="32%"  stop-color="#3D8A78"/>
+      <stop offset="70%"  stop-color="#1A4D40"/>
+      <stop offset="100%" stop-color="#0A241B"/>
+    </radialGradient>
+    <radialGradient id="centerGlowGrad">
+      <stop offset="0%"   stop-color="#FFF9D0" stop-opacity="0.55"/>
+      <stop offset="35%"  stop-color="#EAFFFC" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#42FFE0" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- ====== STEM / LEAF / GRASS ====== -->
+    <linearGradient id="stemGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#00664F"/>
+      <stop offset="42%"  stop-color="#00EFD1"/>
+      <stop offset="100%" stop-color="#CFFFFF"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#00604F"/>
+      <stop offset="45%"  stop-color="#00C9AE"/>
+      <stop offset="100%" stop-color="#9DFFEF"/>
+    </linearGradient>
+    <linearGradient id="leafGradBack" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="#003D32"/>
+      <stop offset="60%"  stop-color="#008F78"/>
+      <stop offset="100%" stop-color="#42FFE0"/>
+    </linearGradient>
+    <linearGradient id="grassGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%"   stop-color="#003D32"/>
+      <stop offset="55%"  stop-color="#00C9AE"/>
+      <stop offset="100%" stop-color="#8FFFEA"/>
+    </linearGradient>
+
+    <!-- ====== GROUND GLOW ====== -->
+    <radialGradient id="groundGrad">
+      <stop offset="0%"   stop-color="#00EFD1" stop-opacity="0.16"/>
+      <stop offset="50%"  stop-color="#00C9AE" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#00EFD1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g id="bg"></g>
+  <g id="ground"></g>
+  <g id="flowers"></g>
+  <g id="grass"></g>
+  <g id="particles"></g>
+</svg>
+
+<script>
+(function () {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+
+  var gBg        = document.getElementById('bg');
+  var gGround    = document.getElementById('ground');
+  var gFlowers   = document.getElementById('flowers');
+  var gGrass     = document.getElementById('grass');
+  var gParticles = document.getElementById('particles');
+
+  var isSmall = Math.min(window.innerWidth, window.innerHeight) < 620;
+
+  /* ------------------------------------------------------------------
+     Helper: create SVG element
+  ------------------------------------------------------------------ */
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (var k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+          var v = attrs[k];
+          if (v !== null && v !== undefined) n.setAttribute(k, v);
+        }
+      }
+    }
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  /* ------------------------------------------------------------------
+     Daisy petal shape (narrow base, widens slightly, tapers to tip)
+  ------------------------------------------------------------------ */
+  function petalPath(len, wid) {
+    var w = wid / 2;
+    return 'M 0 0 ' +
+      'C ' + (-w * 0.55).toFixed(2) + ' ' + (-len * 0.06).toFixed(2) + ' ' +
+             (-w * 1.00).toFixed(2) + ' ' + (-len * 0.24).toFixed(2) + ' ' +
+             (-w * 1.05).toFixed(2) + ' ' + (-len * 0.48).toFixed(2) + ' ' +
+      'C ' + (-w * 0.95).toFixed(2) + ' ' + (-len * 0.68).toFixed(2) + ' ' +
+             (-w * 0.50).toFixed(2) + ' ' + (-len * 0.84).toFixed(2) + ' ' +
+             (-w * 0.15).toFixed(2) + ' ' + (-len * 0.94).toFixed(2) + ' ' +
+      'C ' + (-w * 0.05).toFixed(2) + ' ' + (-len * 0.98).toFixed(2) + ' ' +
+             0 + ' ' + (-len) + ' ' + 0 + ' ' + (-len) + ' ' +
+      'C ' + 0 + ' ' + (-len) + ' ' +
+             (w * 0.05).toFixed(2) + ' ' + (-len * 0.98).toFixed(2) + ' ' +
+             (w * 0.15).toFixed(2) + ' ' + (-len * 0.94).toFixed(2) + ' ' +
+      'C ' + (w * 0.50).toFixed(2) + ' ' + (-len * 0.84).toFixed(2) + ' ' +
+             (w * 0.95).toFixed(2) + ' ' + (-len * 0.68).toFixed(2) + ' ' +
+             (w * 1.05).toFixed(2) + ' ' + (-len * 0.48).toFixed(2) + ' ' +
+      'C ' + (w * 1.00).toFixed(2) + ' ' + (-len * 0.24).toFixed(2) + ' ' +
+             (w * 0.55).toFixed(2) + ' ' + (-len * 0.06).toFixed(2) + ' 0 0 Z';
+  }
+
+  /* ------------------------------------------------------------------
+     Setup a path for growth animation
+  ------------------------------------------------------------------ */
+  function setGrowth(path, delay, dur) {
+    var len;
+    try { len = path.getTotalLength(); } catch (e) { len = 800; }
+    path.style.strokeDasharray = len;
+    path.style.strokeDashoffset = len;
+    path.style.setProperty('--len', len);
+    path.style.animation =
+      'growStroke ' + dur + 's cubic-bezier(0.4, 0, 0.25, 1) ' + delay + 's both';
+    return len;
+  }
+
+  /* ==================================================================
+     FLOWER CONFIG — detailed bouquet matching reference
+  ================================================================== */
+  var FLOWERS = [
+    {
+      id: 'budL',
+      base: { x: 340, y: 830 },
+      head: { x: 118, y: 578 },
+      c1:   { x: 260, y: 800 },
+      c2:   { x: 160, y: 720 },
+      scale: 0.52, outerCount: 22, innerCount: 14,
+      stemW: 2.4,
+      stemDelay: 0.9, stemDur: 1.4, headDelay: 2.3, stagger: 0.050,
+      swayDur: 6.5, swayAmp: 1.8, swayDelay: 0.0, rotOffset: 12,
+      leafSpecs: [
+        { t: 0.32, side: -1, s: 0.85 },
+        { t: 0.58, side: 1,  s: 0.95 },
+        { t: 0.82, side: -1, s: 0.65 }
+      ]
+    },
+    {
+      id: 'budR',
+      base: { x: 460, y: 830 },
+      head: { x: 686, y: 562 },
+      c1:   { x: 544, y: 800 },
+      c2:   { x: 636, y: 700 },
+      scale: 0.52, outerCount: 22, innerCount: 14,
+      stemW: 2.4,
+      stemDelay: 1.2, stemDur: 1.4, headDelay: 2.7, stagger: 0.050,
+      swayDur: 7.2, swayAmp: 1.6, swayDelay: 0.35, rotOffset: -8,
+      leafSpecs: [
+        { t: 0.34, side: 1,  s: 0.85 },
+        { t: 0.60, side: -1, s: 0.95 },
+        { t: 0.82, side: 1,  s: 0.65 }
+      ]
+    },
+    {
+      id: 'medL',
+      base: { x: 372, y: 828 },
+      head: { x: 222, y: 388 },
+      c1:   { x: 336, y: 720 },
+      c2:   { x: 264, y: 568 },
+      scale: 0.80, outerCount: 27, innerCount: 17,
+      stemW: 3.4,
+      stemDelay: 1.8, stemDur: 1.7, headDelay: 3.8, stagger: 0.044,
+      swayDur: 7.8, swayAmp: 1.4, swayDelay: 0.20, rotOffset: 6,
+      leafSpecs: [
+        { t: 0.28, side: 1,  s: 0.95 },
+        { t: 0.52, side: -1, s: 1.05 },
+        { t: 0.74, side: 1,  s: 0.75 }
+      ]
+    },
+    {
+      id: 'medR',
+      base: { x: 428, y: 828 },
+      head: { x: 580, y: 404 },
+      c1:   { x: 464, y: 728 },
+      c2:   { x: 532, y: 580 },
+      scale: 0.75, outerCount: 26, innerCount: 16,
+      stemW: 3.0,
+      stemDelay: 2.2, stemDur: 1.7, headDelay: 4.3, stagger: 0.046,
+      swayDur: 8.2, swayAmp: 1.4, swayDelay: 0.55, rotOffset: -12,
+      leafSpecs: [
+        { t: 0.30, side: -1, s: 0.95 },
+        { t: 0.55, side: 1,  s: 1.05 },
+        { t: 0.76, side: -1, s: 0.70 }
+      ]
+    },
+    {
+      id: 'main',
+      base: { x: 400, y: 828 },
+      head: { x: 400, y: 262 },
+      c1:   { x: 410, y: 678 },
+      c2:   { x: 394, y: 456 },
+      scale: 1.00, outerCount: 33, innerCount: 20,
+      stemW: 4.4,
+      stemDelay: 2.7, stemDur: 2.0, headDelay: 5.2, stagger: 0.038,
+      swayDur: 9.0, swayAmp: 1.1, swayDelay: 0.40, rotOffset: 0,
+      leafSpecs: [
+        { t: 0.22, side: -1, s: 1.10 },
+        { t: 0.42, side: 1,  s: 1.20 },
+        { t: 0.62, side: -1, s: 1.00 },
+        { t: 0.80, side: 1,  s: 0.75 }
+      ]
+    }
+  ];
+
+  var FLOWER_HEADS = [];
+
+  /* ==================================================================
+     Build one flower
+  ================================================================== */
+  function buildFlower(cfg) {
+    var root = el('g', { 'class': 'flower' }, gFlowers);
+
+    var sway = el('g', { 'class': 'sway' }, root);
+    sway.style.setProperty('--amp', cfg.swayAmp + 'deg');
+    sway.style.transformOrigin = cfg.base.x + 'px ' + cfg.base.y + 'px';
+    sway.style.animationDuration = cfg.swayDur + 's';
+    sway.style.animationDelay = cfg.swayDelay + 's';
+
+    /* ---- stem ---- */
+    var stemD = 'M ' + cfg.base.x + ' ' + cfg.base.y +
+                ' C ' + cfg.c1.x + ' ' + cfg.c1.y +
+                ' '   + cfg.c2.x + ' ' + cfg.c2.y +
+                ' '   + cfg.head.x + ' ' + cfg.head.y;
+
+    var stemGroup = el('g', {}, sway);
+    var stemLayers = [
+      { w: cfg.stemW * 4.2, o: 0.055, color: '#42FFE0' },
+      { w: cfg.stemW * 2.2, o: 0.13,  color: '#00EFD1' },
+      { w: cfg.stemW * 1.0, o: 0.96,  color: 'url(#stemGrad)' }
+    ];
+    var stemPaths = [];
+    for (var i = 0; i < stemLayers.length; i++) {
+      var L = stemLayers[i];
+      var p = el('path', {
+        d: stemD, fill: 'none',
+        stroke: L.color, 'stroke-width': L.w,
+        'stroke-linecap': 'round', opacity: L.o, 'class': 'stem'
+      }, stemGroup);
+      stemPaths.push(p);
+    }
+    var stemLen;
+    try { stemLen = stemPaths[0].getTotalLength(); } catch (e) { stemLen = 800; }
+    for (var si = 0; si < stemPaths.length; si++) {
+      var sp = stemPaths[si];
+      sp.style.strokeDasharray = stemLen;
+      sp.style.strokeDashoffset = stemLen;
+      sp.style.setProperty('--len', stemLen);
+      sp.style.animation =
+        'growStroke ' + cfg.stemDur + 's cubic-bezier(0.4, 0, 0.25, 1) ' +
+        cfg.stemDelay + 's both';
+    }
+
+    /* ---- leaves ---- */
+    for (var li = 0; li < cfg.leafSpecs.length; li++) {
+      (function (lc) {
+        var t = lc.t;
+        var pt, pt2;
+        try {
+          pt  = stemPaths[0].getPointAtLength(stemLen * t);
+          pt2 = stemPaths[0].getPointAtLength(Math.min(stemLen, stemLen * t + 6));
+        } catch (e) {
+          pt  = { x: cfg.base.x, y: cfg.base.y };
+          pt2 = { x: cfg.base.x, y: cfg.base.y - 12 };
+        }
+        var ang = Math.atan2(pt2.y - pt.y, pt2.x - pt.x) * 180 / Math.PI;
+        ang = -90 + (ang + 90) * 0.5;
+        var rot = ang + lc.side * 62;
+
+        var lg = el('g', {
+          transform: 'translate(' + pt.x.toFixed(1) + ',' + pt.y.toFixed(1) + ') ' +
+                     'rotate(' + rot.toFixed(1) + ')'
+        }, sway);
+
+        /* back-shadow leaf */
+        el('path', {
+          d: 'M 0 0 C 11 -9 29 -11 42 -3 C 30 8 11 8 0 0 Z',
+          fill: 'url(#leafGradBack)', opacity: 0.55,
+          transform: 'translate(2, -1.5) scale(1.03)',
+          'class': 'leaf'
+        }, lg).style.setProperty('--s', lc.s);
+
+        /* main leaf */
+        var leaf = el('path', {
+          d: 'M 0 0 C 11 -9 29 -11 42 -3 C 30 8 11 8 0 0 Z',
+          fill: 'url(#leafGrad)',
+          stroke: '#CFFFFF', 'stroke-width': 0.55,
+          'stroke-opacity': 0.55, 'class': 'leaf'
+        }, lg);
+        leaf.style.setProperty('--s', lc.s);
+        var lDelay = (cfg.stemDelay + cfg.stemDur * t).toFixed(2) + 's';
+        leaf.style.animationDelay = lDelay;
+        lg.children[0].style.animationDelay = lDelay;
+
+        /* leaf vein */
+        el('path', {
+          d: 'M 2 -1 C 12 -3 26 -3 38 -3',
+          fill: 'none', stroke: '#EAFFFC',
+          'stroke-width': 0.5, 'stroke-opacity': 0.5
+        }, lg).style.animation = 'fadeIn 0.9s ease ' + (parseFloat(lDelay) + 0.4) + 's both';
+      })(cfg.leafSpecs[li]);
+    }
+
+    /* ---- flower head wrapper ---- */
+    var headWrap = el('g', {
+      transform: 'translate(' + cfg.head.x + ',' + cfg.head.y + ')'
+    }, sway);
+
+    var headSway = el('g', { 'class': 'head-sway' }, headWrap);
+    headSway.style.setProperty('--hs-dur', (cfg.swayDur * 0.52).toFixed(2) + 's');
+    headSway.style.setProperty('--hs-amp', (cfg.swayAmp * 1.7).toFixed(2) + 'deg');
+    headSway.style.animationDelay = (cfg.headDelay * 0.4).toFixed(2) + 's';
+
+    var s = cfg.scale;
+    var petalLen = 68 * s;
+    var petalWid = 11 * s;
+    var innerLen = 44 * s;
+    var innerWid = 8.5 * s;
+    var centerR  = 17 * s;
+
+    /* ---- aura (behind everything) ---- */
+    var aura = el('g', { 'class': 'aura' }, headSway);
+    aura.style.animation = 'fadeIn 1.8s ease ' + cfg.headDelay + 's both';
+
+    var auraOuter = el('circle', {
+      r: (200 * s).toFixed(1),
+      fill: 'url(#auraGrad)', 'class': 'aura-shimmer'
+    }, aura);
+    auraOuter.style.animationDelay = (cfg.headDelay + 0.4) + 's';
+
+    var auraInner = el('circle', {
+      r: (100 * s).toFixed(1),
+      fill: 'url(#auraGrad2)', 'class': 'aura-shimmer'
+    }, aura);
+    auraInner.style.animationDelay = (cfg.headDelay + 1.0) + 's';
+
+    /* ---- BACK layer petals (slightly darker, behind) ---- */
+    var backG = el('g', { 'class': 'petals-back' }, headSway);
+    backG.style.animation = 'fadeIn 0.9s ease ' + (cfg.headDelay - 0.05) + 's both';
+
+    var backCount = Math.round(cfg.outerCount * 0.7);
+    var backStep = 360 / backCount;
+    for (var b = 0; b < backCount; b++) {
+      var bAngle = backStep * b + cfg.rotOffset + backStep * 0.5 + (Math.random() - 0.5) * 4;
+      var bJitter = 0.88 + Math.random() * 0.18;
+
+      var brg = el('g', { transform: 'rotate(' + bAngle.toFixed(2) + ')' }, backG);
+      var backPetal = el('path', {
+        d: petalPath(petalLen * bJitter, petalWid * bJitter),
+        fill: 'url(#petalGradBack)',
+        stroke: '#8FFFEA', 'stroke-width': 0.5, 'stroke-opacity': 0.4,
+        'class': 'petal'
+      }, brg);
+      backPetal.style.animationDelay =
+        (cfg.headDelay + b * cfg.stagger * 0.8).toFixed(3) + 's';
+    }
+
+    /* ---- OUTER petals ---- */
+    var outerG = el('g', { 'class': 'petals-outer' }, headSway);
+    var n = cfg.outerCount;
+    for (var i2 = 0; i2 < n; i2++) {
+      var angle = (360 / n) * i2 + cfg.rotOffset + (Math.random() - 0.5) * 3;
+      var jitter = 0.94 + Math.random() * 0.12;
+
+      var rg = el('g', { transform: 'rotate(' + angle.toFixed(2) + ')' }, outerG);
+
+      var petal = el('path', {
+        d: petalPath(petalLen * jitter, petalWid * jitter),
+        fill: 'url(#petalGrad)',
+        stroke: '#CFFFFF', 'stroke-width': 0.45, 'stroke-opacity': 0.55,
+        'class': 'petal'
+      }, rg);
+
+      /* subtle vein */
+      el('line', {
+        x1: 0, y1: (-petalLen * 0.10).toFixed(2),
+        x2: 0, y2: (-petalLen * 0.82).toFixed(2),
+        stroke: '#FFFFFF', 'stroke-width': 0.35, 'stroke-opacity': 0.22
+      }, rg).style.animation = 'fadeIn 1s ease ' + (cfg.headDelay + i2 * cfg.stagger + 0.4) + 's both';
+
+      petal.style.animationDelay =
+        (cfg.headDelay + i2 * cfg.stagger).toFixed(3) + 's';
+    }
+
+    /* ---- INNER petals ---- */
+    var innerG = el('g', { 'class': 'petals-inner' }, headSway);
+    var m = cfg.innerCount;
+    var innerStep = 360 / m;
+    for (var k = 0; k < m; k++) {
+      var kAngle = innerStep * k + cfg.rotOffset + innerStep * 0.5 + (Math.random() - 0.5) * 4;
+      var kJitter = 0.9 + Math.random() * 0.2;
+
+      var krg = el('g', { transform: 'rotate(' + kAngle.toFixed(2) + ')' }, innerG);
+      var ipetal = el('path', {
+        d: petalPath(innerLen * kJitter, innerWid * kJitter),
+        fill: 'url(#petalGradInner)',
+        stroke: '#FFFFFF', 'stroke-width': 0.4, 'stroke-opacity': 0.45,
+        'class': 'petal-inner'
+      }, krg);
+
+      ipetal.style.animationDelay =
+        (cfg.headDelay + 0.18 + k * cfg.stagger * 0.85).toFixed(3) + 's';
+    }
+
+    /* ---- CENTER ---- */
+    var core = el('g', { 'class': 'core' }, headSway);
+    core.style.animation = 'fadeIn 1.1s ease ' + (cfg.headDelay + 0.35) + 's both';
+
+    var corePulse = el('g', { 'class': 'core-pulse' }, core);
+
+    /* dark shadow ring under center */
+    el('circle', {
+      r: (centerR + 2).toFixed(1),
+      fill: '#041510', opacity: 0.35
+    }, corePulse);
+
+    /* center disc */
+    el('circle', {
+      r: centerR.toFixed(1),
+      fill: 'url(#centerGrad)'
+    }, corePulse);
+
+    /* center glow overlay */
+    el('circle', {
+      r: (centerR * 0.9).toFixed(1),
+      fill: 'url(#centerGlowGrad)'
+    }, corePulse);
+
+    /* stamen dots — small bright specks inside center */
+    var dotCount = 22;
+    for (var d = 0; d < dotCount; d++) {
+      var da = Math.random() * Math.PI * 2;
+      var dr = Math.random() * (centerR * 0.85);
+      el('circle', {
+        cx: (Math.cos(da) * dr).toFixed(2),
+        cy: (Math.sin(da) * dr).toFixed(2),
+        r: (0.55 + Math.random() * 1.05).toFixed(2),
+        fill: Math.random() > 0.5 ? '#FFFBD4' : '#EAFFFC',
+        opacity: (0.55 + Math.random() * 0.45).toFixed(2)
+      }, corePulse);
+    }
+
+    /* bright center dot */
+    el('circle', {
+      r: (2.5 * s).toFixed(1),
+      fill: '#FFFFFF', opacity: 0.65
+    }, corePulse);
+
+    /* store for pollen particles */
+    FLOWER_HEADS.push({ x: cfg.head.x, y: cfg.head.y, r: petalLen });
+  }
+
+  /* ==================================================================
+     GRASS
+  ================================================================== */
+  function buildGrass() {
+    var count = isSmall ? 65 : 110;
+    for (var i = 0; i < count; i++) {
+      var x = 400 + (Math.random() - 0.5) * 280;
+      var y = 824 + Math.random() * 14;
+      var h = 14 + Math.random() * 55;
+      var bend = (Math.random() - 0.5) * 30;
+
+      var g = el('g', {
+        transform: 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')'
+      }, gGrass);
+
+      var d = 'M 0 0 Q ' + (bend * 0.4).toFixed(1) + ' ' + (-h * 0.55).toFixed(1) +
+              ' ' + bend.toFixed(1) + ' ' + (-h).toFixed(1);
+
+      var blade = el('path', {
+        d: d, fill: 'none',
+        stroke: 'url(#grassGrad)',
+        'stroke-width': (0.8 + Math.random() * 0.9).toFixed(2),
+        'stroke-linecap': 'round',
+        opacity: (0.42 + Math.random() * 0.5).toFixed(2),
+        'class': 'blade'
+      }, g);
+
+      var blen;
+      try { blen = blade.getTotalLength(); } catch (e) { blen = h; }
+
+      var growDelay = (0.3 + Math.random() * 1.8).toFixed(2);
+      var swayDur   = (2.4 + Math.random() * 2.8).toFixed(2);
+      var swayAmp   = (2 + Math.random() * 4.5).toFixed(1);
+
+      blade.style.strokeDasharray = blen;
+      blade.style.strokeDashoffset = blen;
+      blade.style.setProperty('--len', blen);
+      blade.style.setProperty('--ba', swayAmp + 'deg');
+      blade.style.transformOrigin = (bend >= 0 ? '0% 100%' : '100% 100%');
+      blade.style.animation =
+        'growStroke 1.1s cubic-bezier(0.4, 0, 0.2, 1) ' + growDelay + 's both, ' +
+        'bladeSway ' + swayDur + 's ease-in-out ' + (parseFloat(growDelay) + 0.8) + 's infinite alternate';
+
+      /* glowing tip on some blades */
+      if (Math.random() < 0.32) {
+        el('circle', {
+          cx: bend.toFixed(1), cy: (-h).toFixed(1),
+          r: (0.9 + Math.random() * 1.1).toFixed(2),
+          fill: '#EAFFFC', opacity: 0.75
+        }, g).style.animation =
+          'fadeIn 1.2s ease ' + (parseFloat(growDelay) + 0.7) + 's both';
+      }
+    }
+  }
+
+  /* ==================================================================
+     PARTICLES
+  ================================================================== */
+  function buildParticles() {
+    var count = isSmall ? 34 : 60;
+    for (var i = 0; i < count; i++) {
+      var rand = Math.random();
+      var fill = rand < 0.30 ? '#FFFFFF'
+               : rand < 0.68 ? '#CFFFFF'
+               : '#42FFE0';
+
+      var c = el('circle', {
+        cx: (Math.random() * 800).toFixed(1),
+        cy: (240 + Math.random() * 620).toFixed(1),
+        r: (0.6 + Math.random() * 1.7).toFixed(2),
+        fill: fill, 'class': 'particle'
+      }, gParticles);
+
+      c.style.setProperty('--dur',   (7 + Math.random() * 10).toFixed(2) + 's');
+      c.style.setProperty('--delay', (0.4 + Math.random() * 6).toFixed(2) + 's');
+      c.style.setProperty('--dx',    ((Math.random() - 0.5) * 80).toFixed(1) + 'px');
+      c.style.setProperty('--dy',    (-(60 + Math.random() * 210)).toFixed(1) + 'px');
+      c.style.setProperty('--peak',  (0.32 + Math.random() * 0.6).toFixed(2));
+    }
+
+    /* pollen particles orbiting flower heads */
+    for (var fi = 0; fi < FLOWER_HEADS.length; fi++) {
+      var fh = FLOWER_HEADS[fi];
+      var pCount = isSmall ? 4 : 8;
+      for (var p = 0; p < pCount; p++) {
+        var pa = Math.random() * Math.PI * 2;
+        var pr = fh.r * (0.9 + Math.random() * 0.7);
+        var px = fh.x + Math.cos(pa) * pr;
+        var py = fh.y + Math.sin(pa) * pr;
+
+        var pollen = el('circle', {
+          cx: px.toFixed(1), cy: py.toFixed(1),
+          r: (0.6 + Math.random() * 1.0).toFixed(2),
+          fill: Math.random() > 0.5 ? '#FFFBD4' : '#EAFFFC',
+          'class': 'pollen'
+        }, gParticles);
+
+        pollen.style.setProperty('--dur',   (5 + Math.random() * 6).toFixed(2) + 's');
+        pollen.style.setProperty('--delay', (2 + Math.random() * 6).toFixed(2) + 's');
+        pollen.style.setProperty('--dx1',   ((Math.random() - 0.5) * 14).toFixed(1) + 'px');
+        pollen.style.setProperty('--dy1',   (-(4 + Math.random() * 10)).toFixed(1) + 'px');
+        pollen.style.setProperty('--dx2',   ((Math.random() - 0.5) * 22).toFixed(1) + 'px');
+        pollen.style.setProperty('--dy2',   (-(12 + Math.random() * 22)).toFixed(1) + 'px');
+        pollen.style.setProperty('--peak',  (0.55 + Math.random() * 0.4).toFixed(2));
+      }
+    }
+  }
+
+  /* ==================================================================
+     GROUND GLOW
+  ================================================================== */
+  function buildGround() {
+    var wide = el('ellipse', {
+      cx: 400, cy: 834, rx: 270, ry: 74,
+      fill: 'url(#groundGrad)'
+    }, gGround);
+    wide.style.animation = 'fadeIn 3.2s ease 0.4s both';
+
+    var tight = el('ellipse', {
+      cx: 400, cy: 836, rx: 140, ry: 36,
+      fill: 'url(#groundGrad)'
+    }, gGround);
+    tight.style.animation = 'fadeIn 2.4s ease 1.1s both';
+
+    /* faint horizon glow */
+    var horizon = el('ellipse', {
+      cx: 400, cy: 850, rx: 380, ry: 20,
+      fill: 'url(#groundGrad)', opacity: 0.35
+    }, gGround);
+    horizon.style.animation = 'fadeIn 4s ease 0.8s both';
+  }
+
+  /* ==================================================================
+     INIT
+  ================================================================== */
+  function init() {
+    buildGround();
+    for (var i = 0; i < FLOWERS.length; i++) {
+      buildFlower(FLOWERS[i]);
+    }
+    buildGrass();
+    buildParticles();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
